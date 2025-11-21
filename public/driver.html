@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="uk">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+        />
+        <title>Кабінет Водія</title>
+        <script src="https://telegram.org/js/telegram-web-app.js"></script>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+                background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                min-height: 100vh;
+                padding: 20px;
+                color: #1d1d1f;
+            }
+            
+            .header {
+                text-align: center;
+                margin-bottom: 20px;
+                animation: fadeIn 0.5s ease-out;
+            }
+            
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(-20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            
+            .header h1 {
+                font-size: 28px;
+                font-weight: 700;
+                color: #ffffff;
+                text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            }
+            
+            .card {
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                padding: 20px;
+                border-radius: 25px;
+                margin-bottom: 15px;
+                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+                animation: slideUp 0.4s ease-out;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            
+            @keyframes slideUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            .card:active {
+                transform: scale(0.98);
+            }
+            
+            .badge {
+                display: inline-block;
+                padding: 8px 16px;
+                border-radius: 20px;
+                font-size: 14px;
+                font-weight: 700;
+                color: white;
+                margin-bottom: 15px;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            }
+            
+            .label {
+                font-size: 11px;
+                color: #86868b;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                margin-top: 12px;
+                margin-bottom: 5px;
+                font-weight: 600;
+            }
+            
+            .addr {
+                font-size: 16px;
+                font-weight: 600;
+                line-height: 1.4;
+                color: #1d1d1f;
+            }
+            
+            .btn {
+                width: 100%;
+                padding: 16px;
+                border: none;
+                border-radius: 15px;
+                background: linear-gradient(135deg, #34c759 0%, #30d158 100%);
+                color: white;
+                font-weight: 700;
+                font-size: 17px;
+                margin-top: 12px;
+                cursor: pointer;
+                transition: all 0.3s;
+                box-shadow: 0 10px 25px rgba(52, 199, 89, 0.4);
+            }
+            
+            .btn:active {
+                transform: scale(0.98);
+                box-shadow: 0 5px 15px rgba(52, 199, 89, 0.3);
+            }
+            
+            .btn-blue {
+                background: linear-gradient(135deg, #007aff 0%, #0051d5 100%);
+                box-shadow: 0 10px 25px rgba(0, 122, 255, 0.4);
+            }
+            
+            .btn-blue:active {
+                box-shadow: 0 5px 15px rgba(0, 122, 255, 0.3);
+            }
+            
+            .btn-gray {
+                background: linear-gradient(135deg, #8e8e93 0%, #636366 100%);
+                box-shadow: 0 10px 25px rgba(142, 142, 147, 0.4);
+            }
+            
+            .btn-gray:active {
+                box-shadow: 0 5px 15px rgba(142, 142, 147, 0.3);
+            }
+            
+            .active-card {
+                border: 3px solid #34c759;
+                background: linear-gradient(135deg, rgba(52, 199, 89, 0.1) 0%, rgba(48, 209, 88, 0.1) 100%);
+                box-shadow: 0 20px 50px rgba(52, 199, 89, 0.3);
+            }
+            
+            .active-card h3 {
+                color: #34c759;
+                font-size: 24px;
+                margin-bottom: 15px;
+                text-align: center;
+            }
+            
+            .link-switch {
+                text-align: center;
+                margin-top: 25px;
+                animation: fadeIn 0.8s ease-out;
+            }
+            
+            .link-switch a {
+                color: #ffffff;
+                text-decoration: none;
+                font-size: 16px;
+                font-weight: 600;
+                background: rgba(255, 255, 255, 0.2);
+                padding: 12px 24px;
+                border-radius: 20px;
+                display: inline-block;
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                transition: all 0.3s;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+            
+            .link-switch a:active {
+                transform: scale(0.95);
+                background: rgba(255, 255, 255, 0.3);
+            }
+            
+            .empty-state {
+                text-align: center;
+                padding: 40px 20px;
+                color: #86868b;
+                font-size: 16px;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                border-radius: 25px;
+                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            }
+            
+            .empty-icon {
+                font-size: 50px;
+                margin-bottom: 15px;
+                opacity: 0.5;
+            }
+            
+            .divider {
+                height: 1px;
+                background: linear-gradient(90deg, transparent, #e5e5ea, transparent);
+                margin: 15px 0;
+            }
+            
+            .info-text {
+                text-align: center;
+                font-size: 15px;
+                color: #636366;
+                margin: 15px 0;
+                line-height: 1.5;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <h1>🚖 Ефір замовлень</h1>
+        </div>
+
+        <div id="current-job"></div>
+
+        <div id="list">
+            <div class="empty-state">
+                <div class="empty-icon">⏳</div>
+                <div>Завантаження...</div>
+            </div>
+        </div>
+
+        <div class="link-switch">
+            <a href="client.html">🙋‍♂️ Замовити послугу собі</a>
+        </div>
+
+        <script>
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            tg.expand();
+
+            if (tg.keepScreenOn) tg.keepScreenOn = true;
+
+            // Генеруємо унікальний ID для кожного тестера
+            function getUniqueDriverId() {
+                // Спочатку пробуємо отримати ID з Telegram
+                if (tg.initDataUnsafe?.user?.id) {
+                    return tg.initDataUnsafe.user.id;
+                }
+                
+                // Для тестування: генеруємо або отримуємо унікальний ID
+                let testDriverId = localStorage.getItem('test_driver_user_id');
+                if (!testDriverId) {
+                    // Генеруємо випадковий ID в діапазоні 200000000-999999999
+                    testDriverId = Math.floor(Math.random() * 800000000) + 200000000;
+                    localStorage.setItem('test_driver_user_id', testDriverId);
+                    console.log('🧪 Тестовий режим: створено новий ID водія', testDriverId);
+                }
+                return parseInt(testDriverId);
+            }
+            
+            const driverId = getUniqueDriverId();
+            let myOrderId = null;
+            let previousOrderCount = 0;
+
+            const soundNewOrder = new Audio("alert.mp3");
+
+            if (driverId) {
+                fetch(`/current-order/${driverId}`)
+                    .then((r) => r.json())
+                    .then((state) => {
+                        if (state.found && state.role === "driver") {
+                            restoreActiveOrder(state.order);
+                        }
+                    })
+                    .catch((err) => console.error("Error checking state:", err));
+            }
+
+            function getBadge(type) {
+                let color = "#007aff";
+                if (type && type.includes("Вантаж")) color = "#ff3b30";
+                if (type && type.includes("Таксі")) color = "#ff9500";
+                if (type && type.includes("Буксир")) color = "#ff2d55";
+                if (type && type.includes("Кур")) color = "#5856d6";
+                return `<span class="badge" style="background:${color}">${type}</span>`;
+            }
+
+            function update() {
+                if (myOrderId) return;
+
+                fetch("/get-orders")
+                    .then((r) => r.json())
+                    .then((orders) => {
+                        const list = document.getElementById("list");
+                        list.style.display = "block";
+                        
+                        if (orders.length === 0) {
+                            list.innerHTML = `
+                                <div class="empty-state">
+                                    <div class="empty-icon">📭</div>
+                                    <div>Замовлень немає...</div>
+                                </div>
+                            `;
+                        } else {
+                            list.innerHTML = '';
+                            
+                            if (orders.length > previousOrderCount) {
+                                soundNewOrder.play().catch((e) => {});
+                                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
+                            }
+                            previousOrderCount = orders.length;
+
+                            orders.forEach((o) => {
+                                const div = document.createElement("div");
+                                div.className = "card";
+                                div.innerHTML = `
+                                    ${getBadge(o.serviceType)}
+                                    <div class="label">Звідки</div>
+                                    <div class="addr">📍 ${o.fromAddress}</div>
+                                    <div class="label">Куди</div>
+                                    <div class="addr">🏁 ${o.toAddress}</div>
+                                    <button class="btn" onclick="take(${o.id})">Прийняти</button>
+                                `;
+                                list.appendChild(div);
+                            });
+                        }
+                    });
+            }
+
+            window.take = (id) => {
+                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("heavy");
+                
+                const button = event.target;
+                button.disabled = true;
+                button.textContent = "Зачекайте...";
+                
+                fetch("/accept-order", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ orderId: id, driverId }),
+                })
+                    .then((r) => {
+                        if (!r.ok) throw new Error('Network error');
+                        return r.json();
+                    })
+                    .then((res) => {
+                        if (res.message === "Success" && res.order) {
+                            restoreActiveOrder(res.order);
+                        } else {
+                            tg.showAlert("Замовлення вже зайняте!");
+                            update();
+                        }
+                    })
+                    .catch(() => {
+                        button.disabled = false;
+                        button.textContent = "Прийняти";
+                        tg.showAlert("Помилка! Спробуйте ще раз");
+                    });
+            };
+
+            function restoreActiveOrder(order) {
+                myOrderId = order.id;
+                document.getElementById("list").style.display = "none";
+
+                document.getElementById("current-job").innerHTML = `
+                    <div class="card active-card">
+                        <h3>🚀 В роботі</h3>
+                        <p style="text-align:center; font-size:16px; font-weight:600; margin-bottom:15px">${order.serviceType}</p>
+                        <div class="label">Звідки</div>
+                        <div class="addr">📍 ${order.fromAddress}</div>
+                        <div class="label">Куди</div>
+                        <div class="addr">🏁 ${order.toAddress}</div>
+                        <div class="divider"></div>
+                        <p class="info-text">
+                            Зв'яжіться з клієнтом через Telegram для уточнення деталей
+                        </p>
+                        <button class="btn btn-blue" onclick="tg.close()">💬 Чат з клієнтом</button>
+                        <button class="btn btn-gray" onclick="finishOrder(${order.id})">🏁 Завершити</button>
+                    </div>
+                `;
+            }
+
+            window.finishOrder = (id) => {
+                if (!confirm("Завершити поїздку?")) return;
+
+                fetch("/finish-order", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ orderId: id }),
+                })
+                    .then((r) => {
+                        if (!r.ok) throw new Error('Network error');
+                        return r.json();
+                    })
+                    .then((res) => {
+                        if (res.message === "Success") {
+                            myOrderId = null;
+                            document.getElementById("current-job").innerHTML = "";
+                            document.getElementById("list").style.display = "block";
+                            update();
+                        } else {
+                            tg.showAlert("Помилка! Замовлення не знайдено");
+                        }
+                    })
+                    .catch(() => {
+                        tg.showAlert("Помилка! Спробуйте ще раз");
+                    });
+            };
+
+            setInterval(update, 2000);
+            update();
+        </script>
+    </body>
+</html>

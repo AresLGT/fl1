@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="uk">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+        />
+        <title>Замовлення</title>
+        <script src="https://telegram.org/js/telegram-web-app.js"></script>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                color: #1d1d1f;
+            }
+            
+            .app-container {
+                width: 100%;
+                max-width: 390px;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                border-radius: 30px;
+                padding: 30px 25px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                animation: slideUp 0.4s ease-out;
+            }
+            
+            @keyframes slideUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            h1 {
+                font-size: 28px;
+                font-weight: 700;
+                text-align: center;
+                margin-bottom: 25px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            
+            .services-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                margin-bottom: 25px;
+            }
+            
+            .service-card {
+                background: #f5f5f7;
+                border: 2.5px solid transparent;
+                border-radius: 20px;
+                padding: 20px 10px;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                position: relative;
+                overflow: hidden;
+            }
+            
+            .service-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                opacity: 0;
+                transition: opacity 0.3s;
+                border-radius: 18px;
+            }
+            
+            .service-card:active {
+                transform: scale(0.95);
+            }
+            
+            .service-card.selected {
+                border-color: #667eea;
+                background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+                box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            }
+            
+            .icon {
+                font-size: 36px;
+                display: block;
+                margin-bottom: 8px;
+                position: relative;
+                z-index: 1;
+            }
+            
+            .s-name {
+                font-size: 15px;
+                font-weight: 600;
+                position: relative;
+                z-index: 1;
+            }
+            
+            input {
+                width: 100%;
+                padding: 16px 18px;
+                margin-bottom: 12px;
+                border: none;
+                background: #f5f5f7;
+                border-radius: 15px;
+                font-size: 16px;
+                font-family: inherit;
+                outline: none;
+                transition: all 0.3s;
+            }
+            
+            input:focus {
+                background: #e8e8ed;
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            }
+            
+            input::placeholder {
+                color: #86868b;
+            }
+            
+            .main-btn {
+                width: 100%;
+                padding: 18px;
+                font-size: 17px;
+                font-weight: 600;
+                border: none;
+                border-radius: 15px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: #ffffff;
+                cursor: pointer;
+                margin-top: 10px;
+                transition: all 0.3s;
+                box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            }
+            
+            .main-btn:active {
+                transform: scale(0.98);
+                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            }
+            
+            .main-btn:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+            
+            .status-icon {
+                font-size: 60px;
+                margin-bottom: 20px;
+                animation: pulse 2s infinite;
+            }
+            
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+            }
+            
+            .status-text {
+                font-size: 24px;
+                font-weight: 700;
+                margin-bottom: 15px;
+                color: #1d1d1f;
+            }
+            
+            .status-subtext {
+                font-size: 16px;
+                color: #86868b;
+                margin-bottom: 10px;
+            }
+            
+            .success-icon {
+                font-size: 80px;
+                margin-bottom: 20px;
+                animation: scaleIn 0.5s ease-out;
+            }
+            
+            @keyframes scaleIn {
+                from {
+                    transform: scale(0);
+                    opacity: 0;
+                }
+                to {
+                    transform: scale(1);
+                    opacity: 1;
+                }
+            }
+            
+            .text-center {
+                text-align: center;
+            }
+            
+            .success-title {
+                font-size: 26px;
+                font-weight: 700;
+                margin-bottom: 10px;
+                color: #34c759;
+            }
+            
+            .success-message {
+                font-size: 16px;
+                color: #86868b;
+                margin-bottom: 25px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app-container" id="form-container">
+            <h1>🛠 Оберіть послугу</h1>
+            <div class="services-grid">
+                <div class="service-card selected" onclick="selectService(this, 'Таксі 🚕')">
+                    <span class="icon">🚖</span>
+                    <span class="s-name">Таксі</span>
+                </div>
+                <div class="service-card" onclick="selectService(this, 'Вантажний 🚚')">
+                    <span class="icon">🚚</span>
+                    <span class="s-name">Вантаж</span>
+                </div>
+                <div class="service-card" onclick="selectService(this, 'Кур\'єр 📦')">
+                    <span class="icon">📦</span>
+                    <span class="s-name">Кур'єр</span>
+                </div>
+                <div class="service-card" onclick="selectService(this, 'Буксир 🪝')">
+                    <span class="icon">🪝</span>
+                    <span class="s-name">Буксир</span>
+                </div>
+            </div>
+            <input type="text" id="from" placeholder="Звідки?" />
+            <input type="text" id="to" placeholder="Куди?" />
+            <button class="main-btn" id="btn" onclick="sendOrder()">
+                Замовити
+            </button>
+        </div>
+
+        <div class="app-container text-center" id="status" style="display: none">
+            <div class="status-icon">⏳</div>
+            <h3 class="status-text">Шукаємо виконавця...</h3>
+            <p class="status-subtext">
+                Для послуги: <b id="selected-service-display"></b>
+            </p>
+            <p style="font-size: 14px; color: #86868b; margin-top: 20px">
+                Очікуйте, ми знайдемо найближчого водія
+            </p>
+        </div>
+
+        <div class="app-container text-center" id="success" style="display: none">
+            <div class="success-icon">✅</div>
+            <h3 class="success-title">Виконавця знайдено!</h3>
+            <p class="success-message">Він вже виїжджає до вас.</p>
+            <button class="main-btn" onclick="window.Telegram.WebApp.close()">
+                💬 Чат з водієм
+            </button>
+        </div>
+
+        <script>
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            tg.expand();
+
+            const soundSuccess = new Audio("success.mp3");
+            let selectedType = "Таксі 🚕";
+            
+            // Генеруємо унікальний ID для кожного тестера
+            function getUniqueUserId() {
+                // Спочатку пробуємо отримати ID з Telegram
+                if (tg.initDataUnsafe?.user?.id) {
+                    return tg.initDataUnsafe.user.id;
+                }
+                
+                // Для тестування: генеруємо або отримуємо унікальний ID
+                let testUserId = localStorage.getItem('test_client_user_id');
+                if (!testUserId) {
+                    // Генеруємо випадковий ID в діапазоні 100000000-999999999
+                    testUserId = Math.floor(Math.random() * 900000000) + 100000000;
+                    localStorage.setItem('test_client_user_id', testUserId);
+                    console.log('🧪 Тестовий режим: створено новий ID клієнта', testUserId);
+                }
+                return parseInt(testUserId);
+            }
+            
+            const userId = getUniqueUserId();
+            let pollingInterval = null;
+
+            if (userId) {
+                fetch(`/current-order/${userId}`)
+                    .then((r) => r.json())
+                    .then((state) => {
+                        if (state.found) {
+                            document.getElementById("form-container").style.display = "none";
+
+                            if (state.role === "client") {
+                                document.getElementById("success").style.display = "block";
+                            } else if (state.role === "pending_client") {
+                                document.getElementById("status").style.display = "block";
+                                document.getElementById("selected-service-display").innerText = state.order.serviceType;
+                                startPolling(state.order.id);
+                            }
+                        }
+                    })
+                    .catch((err) => console.log("Немає активних замовлень:", err));
+            }
+
+            function selectService(el, type) {
+                document.querySelectorAll(".service-card").forEach((c) => c.classList.remove("selected"));
+                el.classList.add("selected");
+                selectedType = type;
+                if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+            }
+
+            function sendOrder() {
+                const from = document.getElementById("from").value;
+                const to = document.getElementById("to").value;
+
+                if (!from || !to) return tg.showAlert("Заповніть адреси!");
+
+                document.getElementById("btn").disabled = true;
+                document.getElementById("btn").innerText = "Зачекайте...";
+
+                fetch("/order", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        userId,
+                        fromAddress: from,
+                        toAddress: to,
+                        serviceType: selectedType,
+                    }),
+                })
+                    .then((r) => r.json())
+                    .then((data) => {
+                        document.getElementById("form-container").style.display = "none";
+                        document.getElementById("status").style.display = "block";
+                        document.getElementById("selected-service-display").innerText = selectedType;
+                        startPolling(data.orderId);
+                    });
+            }
+
+            function startPolling(orderId) {
+                // Очищаємо попередній interval якщо він існує
+                if (pollingInterval) {
+                    clearInterval(pollingInterval);
+                }
+                
+                pollingInterval = setInterval(() => {
+                    fetch(`/check-order/${orderId}`)
+                        .then((r) => r.json())
+                        .then((res) => {
+                            if (res.status === "accepted") {
+                                clearInterval(pollingInterval);
+                                pollingInterval = null;
+                                soundSuccess.play().catch(() => {});
+                                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+
+                                document.getElementById("status").style.display = "none";
+                                document.getElementById("success").style.display = "block";
+                            } else if (res.status === "not_found") {
+                                clearInterval(pollingInterval);
+                                pollingInterval = null;
+                                tg.showAlert("Замовлення скасовано або не знайдено");
+                                document.getElementById("status").style.display = "none";
+                                document.getElementById("form-container").style.display = "block";
+                                document.getElementById("btn").disabled = false;
+                                document.getElementById("btn").innerText = "Замовити";
+                            }
+                        })
+                        .catch(() => {
+                            // При помилці мережі не зупиняємо polling, просто пропускаємо
+                        });
+                }, 2000);
+            }
+        </script>
+    </body>
+</html>
